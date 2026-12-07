@@ -1,11 +1,12 @@
 import re
 from datetime import date
+from xml.parsers.expat import errors
 
 # ---- patterns (compiled once) -------------------------------------
 # Admission year 2000-2026, then 5 digits
 STUDENT_ID = re.compile(r"^\d{9}$")
 # At least two words; letters (incl. accents), hyphen, apostrophe; 2-80 chars total
-FULLNAME = re.compile(r"^[A-Za-z][A-Za-z .'\-]{1,79}$")
+FULLNAME = re.compile(r"^[A-Za-z][A-Za-z.'\- ]{0,78}[A-Za-z]$")
 EMAIL = re.compile(r"^[A-Za-z0-9._%+\-]+@usek\.edu\.lb$")
 PHONE = re.compile(r"^\+961 (3|70|71|76|78|79|81) \d{6}$")
 GITHUB = re.compile(r"^https?://(www\.)?github\.com/[A-Za-z0-9]+(\-[A-Za-z0-9]+)*/?$")
@@ -13,7 +14,7 @@ HTTPS_URL = re.compile(r"^https://[^\s/]+\.[^\s/]+(/\S*)?$") # Render URL
 
 # <input type="month"> -> "YYYY-MM", range 2026-10 .. 2032-12
 MONTH = re.compile(r"^(2026-1[0-2]|20(2[7-9]|3[0-2])-(0[1-9]|1[0-2]))$")
-# <input type="time"> -> "HH:MM", 08:00 .. 17:00 in 15-minute steps
+# <input type="time"> -> "HH:MM", 08:00 .. 18:00 in 15-minute steps
 TIME = re.compile(r"^((0[89]|1[0-7]):[0-5]\d|18:00)$")
 # <input type="color"> -> "#rrggbb"
 HEXCOLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -121,9 +122,9 @@ def validate_profile(form):
     # ---11. Credits: a whole number between 0 and 148
     credits = form.get("credits", "").strip()
     if credits != "":
-        cred_number = to_number(credits)
-        if cred_number is None or not cred_number.is_integer() or cred_number not in range(0,149):
-            errors["credits"] = "Credits must be a whole number between 0 and 148."
+        cred_number = to_int(credits)
+    if cred_number is None or not (0 <= cred_number <= 148):
+        errors["credits"] = "Credits must be a whole number between 0 and 148."
     cleaned["credits"] = credits
 
     # ---12. Expected graduation: spring / summer / fall
@@ -219,8 +220,13 @@ def validate_profile(form):
 
     #---23. Meeting date: a real date
     meeting_date = form.get("meeting_date", "").strip()
-    if meeting_date != "" and parse_date(meeting_date) is None:
+    day = parse_date(meeting_date)
+    if day is None:
         errors["meeting_date"] = "Not a valid date."
+    elif day.weekday() >= 5:                       # 5 = Sat, 6 = Sun
+        errors["meeting_date"] = "Please choose a weekday."
+    elif day < date.today():
+        errors["meeting_date"] = "Meeting date cannot be in the past."
     cleaned["meeting_date"] = meeting_date
     
     #---24. Meeting time: shape HH:MM, between 08:00 and 18:00

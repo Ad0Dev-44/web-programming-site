@@ -1,4 +1,3 @@
-
 let total = 0;
 const cache = {}; // cache[i] = a fetched question object
 
@@ -19,10 +18,6 @@ async function fetchJSON(url) {
 }
 
 async function getQuestion(index) {
-  // 1. If this question is already in cache, return the cached copy
-  // 2. Otherwise fetch it from `/api/question/${index}` (relative URL)
-  // 3. Check response.ok; if the request failed, throw an error
-  // 4. Read the JSON, store it in cache[index], and return it
   if (cache[index]) {
     return cache[index];
   }
@@ -46,7 +41,6 @@ const userAnswers = [];
 // SAVE AN ANSWER
 // ======================================================
 function saveAnswer(choiceIndex) {
-  // Save the user's answer for the current question.
   userAnswers[currentQuestion] = choiceIndex;
   console.log(`Saved answer ${choiceIndex} for question ${currentQuestion + 1}`);
 }
@@ -55,7 +49,6 @@ function saveAnswer(choiceIndex) {
 // NAVIGATION
 // ======================================================
 function goNext() {
-  // Move to the next question if not at the last question.
   if (currentQuestion < total - 1) {
     currentQuestion++;
     renderQuestion();
@@ -63,7 +56,6 @@ function goNext() {
 }
 
 function goPrevious() {
-  // Move to the previous question if not at the first question.
   if (currentQuestion > 0) {
     currentQuestion--;
     renderQuestion();
@@ -71,13 +63,11 @@ function goPrevious() {
 }
 
 function goFirst() {
-  // Move to the first question.
   currentQuestion = 0;
   renderQuestion();
 }
 
 function goLast() {
-  // Move to the last question.
   currentQuestion = total - 1;
   renderQuestion();
 }
@@ -86,7 +76,6 @@ function goLast() {
 // CALCULATE SCORE
 // ======================================================
 async function calculateScore() {
-  // Calculate the user's score based on their answers.
   let score = 0;
   for (let i = 0; i < total; i++) {
     const question = await getQuestion(i);
@@ -101,7 +90,6 @@ async function calculateScore() {
 // CALCULATE PERCENTAGE
 // ======================================================
 function calculatePercentage(score) {
-  // Calculate the percentage score based on the total number of questions.
   return Math.round((score / total) * 100);
 }
 
@@ -109,7 +97,6 @@ function calculatePercentage(score) {
 // PERFORMANCE MESSAGE
 // ======================================================
 function getPerformanceMessage(percentage) {
-  // Return a performance message based on the percentage score.
   if (percentage >= 80) {
     return "Excellent";
   } else if (percentage >= 60 && percentage <= 79) {
@@ -127,8 +114,6 @@ function getPerformanceMessage(percentage) {
 async function buildCorrection() {
   let correction = "";
 
-  // Build a correction string that includes the question, the user's answer,
-  // the correct answer, and an explanation for each question.
   for (let i = 0; i < total; i++) {
     const question = await getQuestion(i);
     const userAnswer = userAnswers[i] !== undefined ? question.choices[userAnswers[i]] : "Not answered";
@@ -142,12 +127,6 @@ async function buildCorrection() {
   }
   return correction;
 }
-
-// ======================================================
-// PROVIDED INTERFACE CODE
-//
-// DOM manipulation and events will be studied later.
-// ======================================================
 
 // ======================================================
 // SUBMIT QUIZ
@@ -175,8 +154,6 @@ async function submitQuiz() {
     error.hidden = false;
     retry.hidden = false;
     retry.onclick = submitQuiz;
-
-    // Move focus to the retry button after a submission failure.
     retry.focus();
   } finally {
     btn.disabled = false;
@@ -192,7 +169,6 @@ async function renderQuestion() {
   const retry = document.getElementById("retryBtn");
   retry.hidden = true;
 
-  // The navigation buttons are updated, so they are right even if loading fails.
   document.getElementById("firstBtn").disabled = currentQuestion === 0;
   document.getElementById("previousBtn").disabled = currentQuestion === 0;
   document.getElementById("nextBtn").disabled = currentQuestion === total - 1;
@@ -253,6 +229,27 @@ function showResults(score, percentage, message, correction) {
   document.getElementById("performanceText").textContent = message;
   document.getElementById("correction").innerHTML = correction;
   document.getElementById("resultsHeading").focus();
+}
+
+// ======================================================
+// RESTART QUIZ (NEW)
+// ======================================================
+function restartQuiz() {
+  currentQuestion = 0;
+  userAnswers.length = 0;
+  for (const key in cache) {
+    delete cache[key];
+  }
+  total = 0;
+
+  document.getElementById("resultsPanel").style.display = "none";
+  document.getElementById("quizPanel").style.display = "block";
+  document.getElementById("scoreText").textContent = "";
+  document.getElementById("percentageText").textContent = "";
+  document.getElementById("performanceText").textContent = "";
+  document.getElementById("correction").innerHTML = "";
+
+  init();
 }
 
 // ======================================================

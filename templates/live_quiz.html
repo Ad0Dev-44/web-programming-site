@@ -21,10 +21,11 @@
     <button class="submit" onclick="submitQuiz()">Submit Quiz</button>
   </section>
   <section id="resultsPanel">
-    <h2>Quiz Results</h2>
+    <h2 id="resultsHeading" tabindex="-1">Quiz Results</h2>
     <p id="scoreText"></p>
     <p id="percentageText"></p>
     <p id="performanceText"></p>
+    <button type="button" onclick="restartQuiz()">Try again</button>
     <h3>Correction</h3>
     <pre id="correction"></pre>
   </section>

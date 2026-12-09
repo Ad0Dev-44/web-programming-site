@@ -2,8 +2,6 @@
 // QUESTIONS
 // ======================================================
 
-// Difficulty ramp: q1-q3 warm-up (easy-medium), q4-q7 medium, q8-q10 challenging (but fair)
-
 const q1 = {
     question: "What is the output of the following code snippet?\n\nconsole.log(null == undefined, null === undefined);",
     choices: ["true, true", "true, false", "false, true", "false, false"],
@@ -73,7 +71,7 @@ const q10 = {
     answer: 0,
     explanation: "With ==, when one operand is a boolean it is converted to a number (false becomes 0). The array is then converted to a primitive (\"\"), which becomes 0. Since 0 == 0, the result is true, even though [] on its own is truthy."
 };
-const questions = [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10]; 
+const questions = [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10];
 
 // ======================================================
 // APPLICATION STATE
@@ -85,7 +83,6 @@ const userAnswers = new Array(questions.length);
 // SAVE AN ANSWER
 // ======================================================
 function saveAnswer(choiceIndex) {
-  //   Save the user's answer for the current question.
   userAnswers[currentQuestion] = choiceIndex;
   console.log(`Saved answer ${choiceIndex} for question ${currentQuestion+1}`);
 }
@@ -94,7 +91,6 @@ function saveAnswer(choiceIndex) {
 // NAVIGATION
 // ======================================================
 function goNext() {
-  //   Move to the next question if not at the last question.
   if (currentQuestion < questions.length-1) {
     currentQuestion++;
     renderQuestion();
@@ -102,7 +98,6 @@ function goNext() {
 }
 
 function goPrevious() {
-  //   Move to the previous question if not at the first question.
   if (currentQuestion > 0) {
     currentQuestion--;
     renderQuestion();
@@ -110,12 +105,10 @@ function goPrevious() {
 }
 
 function goFirst() {
-  //   Move to the first question.
   currentQuestion = 0;
   renderQuestion();
 }
 function goLast() {
-  //   Move to the last question.
   currentQuestion = questions.length-1;
   renderQuestion();
 }
@@ -124,7 +117,6 @@ function goLast() {
 // CALCULATE SCORE
 // ======================================================
 function calculateScore() {
-  //   Calculate the user's score based on their answers.
   let score = 0;
   for (let i = 0; i < questions.length; i++) {
     if (userAnswers[i] === questions[i].answer) {
@@ -138,7 +130,6 @@ function calculateScore() {
 // CALCULATE PERCENTAGE
 // ======================================================
 function calculatePercentage(score) {
-  //   Calculate the percentage score based on the total number of questions.
   return Math.round((score / questions.length) * 100);
 }
 
@@ -146,7 +137,6 @@ function calculatePercentage(score) {
 // PERFORMANCE MESSAGE
 // ======================================================
 function getPerformanceMessage(percentage) {
-  //   Return a performance message based on the percentage score.
   if (percentage >= 80) {
     return "Excellent";
   } else if (percentage >= 60 && percentage <= 79 ) {
@@ -164,8 +154,6 @@ function getPerformanceMessage(percentage) {
 function buildCorrection() {
   let correction = "";
 
-  //   Build a correction string that includes the question, the user's answer,
-  //   the correct answer, and an explanation for each question.
   for (let i = 0; i < questions.length; i++) {
     const question = questions[i];
     const userAnswer = userAnswers[i] !== undefined ? question.choices[userAnswers[i]] : "Not answered";
@@ -181,20 +169,12 @@ function buildCorrection() {
 }
 
 // ======================================================
-// PROVIDED INTERFACE CODE
-//
-// DOM manipulation and events will be studied later.
-// ======================================================
-
-// ======================================================
 // SUBMIT QUIZ
 // ======================================================
 async function submitQuiz() {
   const btn = document.querySelector(".submit");
-  const error = document.getElementById("error");
   btn.disabled = true;
   btn.textContent = "Submitting…";
-  error.hidden = true;
   try {
     const score = await calculateScore();
     const percentage = calculatePercentage(score);
@@ -203,30 +183,20 @@ async function submitQuiz() {
     showResults(score, percentage, message, correction);
   } catch (err) {
     console.error(err);
-    error.textContent = "Could not submit your quiz. Please try again.";
-    error.hidden = false;
   } finally {
     btn.disabled = false;
     btn.textContent = "Submit";
   }
 }
+
 function renderQuestion() {
   const question = questions[currentQuestion];
 
-  // --------------------------------------------------
-  // QUESTION NUMBER
-  // --------------------------------------------------
   document.getElementById("progress").textContent =
     `Question ${currentQuestion + 1} of ${questions.length}`;
 
-  // --------------------------------------------------
-  // QUESTION
-  // --------------------------------------------------
   document.getElementById("questionText").textContent = question.question;
 
-  // --------------------------------------------------
-  // CHOICES
-  // --------------------------------------------------
   const choicesContainer = document.getElementById("choices");
   choicesContainer.innerHTML = "";
   for (let i = 0; i < question.choices.length; i++) {
@@ -236,13 +206,9 @@ function renderQuestion() {
     radio.type = "radio";
     radio.name = "answer";
     radio.value = i;
-    // Restore an answer previously selected
-    // by the user.
     if (userAnswers[currentQuestion] === i) {
       radio.checked = true;
     }
-    // When the user selects this answer,
-    // save its index.
     radio.onclick = function () {
       saveAnswer(i);
     };
@@ -251,9 +217,6 @@ function renderQuestion() {
     choicesContainer.appendChild(label);
   }
 
-  // --------------------------------------------------
-  // NAVIGATION BUTTONS
-  // --------------------------------------------------
   document.getElementById("firstBtn").disabled = currentQuestion === 0;
   document.getElementById("previousBtn").disabled = currentQuestion === 0;
   document.getElementById("nextBtn").disabled =
@@ -275,8 +238,6 @@ function showResults(score, percentage, message, correction) {
   document.getElementById("performanceText").textContent = message;
   document.getElementById("correction").innerHTML = correction;
 }
-
-
 
 // ======================================================
 // START APPLICATION

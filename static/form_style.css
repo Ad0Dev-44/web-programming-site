@@ -227,6 +227,49 @@ small {
 
 
 /* =========================================================
+   4.5 VALIDATION ERROR MESSAGES
+   Rendered by the err() macro as <span class="error">.
+   ========================================================= */
+
+.error {
+    display: block;
+
+    margin-top: 0.4rem;
+
+    color: var(--form-error);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Small warning icon before the message */
+.error::before {
+    content: "\26A0\00a0";
+}
+
+/* Red border on the field whose message is showing.
+   Works because the <span> is a direct child of the same <p>. */
+p:has(> .error) input:not([type="checkbox"]):not([type="radio"]),
+p:has(> .error) select,
+p:has(> .error) textarea {
+    border-color: var(--form-error);
+}
+
+p:has(> .error) input:focus-visible,
+p:has(> .error) select:focus-visible,
+p:has(> .error) textarea:focus-visible {
+    box-shadow: 0 0 0 3px var(--form-error-ring);
+}
+
+/* Groups where the error sits inside the fieldset or the confirm row */
+fieldset.radio-group:has(> .error),
+.confirm-row:has(> .error) {
+    border-color: var(--form-error);
+}
+
+
+/* =========================================================
    5. TEXT FIELDS, SELECTS AND TEXTAREA
    ========================================================= */
 
@@ -544,6 +587,13 @@ input:is([name="skills"], [name="software"]) + label + p {
     border-color: var(--form-error);
 }
 
+/* Border turns red when the server-side error message is showing.
+   Kept here, after the base and :hover rules, so it wins over both. */
+.form-sections fieldset.radio-group:has(> .error),
+.form-sections fieldset.radio-group:has(> .error):hover {
+    border-color: var(--form-error);
+}
+
 
 /* =========================================================
    7. OPTIONAL DETAILS
@@ -624,6 +674,19 @@ details p:last-child {
 
 .confirm-row:has(#confirmation:user-invalid) {
     border-color: var(--form-error);
+}
+
+/* Server-side error: red border, and the message wraps onto its own line */
+.confirm-row:has(> .error) {
+    flex-wrap: wrap;
+    border-color: var(--form-error);
+}
+
+.confirm-row > .error {
+    flex: 0 0 100%;
+
+    margin: 0;
+    padding: 0 1.1rem 0.8rem;
 }
 
 #confirmation {
